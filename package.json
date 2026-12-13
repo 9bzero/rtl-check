@@ -1,0 +1,62 @@
+{
+  "author": "9bzero",
+  "bin": {
+    "rtl-check": "./dist/cli.js"
+  },
+  "description": "Zero-dependency TypeScript checks for Arabic/BiDi issues in text and CSS: paragraph direction, punctuation, mixed numerals, unisolated URLs/emails/code, unbalanced brackets, and physical vs logical CSS properties.",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.0.0",
+    "vitest": "^3.2.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "rtl",
+    "bidi",
+    "arabic",
+    "i18n",
+    "css-logical-properties",
+    "unicode",
+    "typescript",
+    "lint"
+  ],
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "name": "rtl-check",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/9bzero/rtl-check.git"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "build:playground": "vite build",
+    "dev": "vite",
+    "prepublishOnly": "npm run build && npm test",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "sideEffects": false,
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "version": "0.1.0",
+  "homepage": "https://9bzero.github.io/rtl-check/"
+}

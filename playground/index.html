@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>rtl-check — Playground</title>
+    <meta
+      name="description"
+      content="فحص محلي لمشاكل العربية والاتجاه الثنائي BiDi في النصوص وCSS: اتجاه الفقرة، علامات الترقيم، خلط الأرقام، الروابط والكود داخل النص العربي، والخصائص الفيزيائية مقابل المنطقية."
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f7f7f5;
+        --card: #ffffff;
+        --text: #1a1d1a;
+        --muted: #5c665c;
+        --border: #e2e5e0;
+        --accent: #0b6e4f;
+        --error: #b3261e;
+        --warning: #9a6200;
+        --info: #175cd3;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121412;
+          --card: #1c1f1c;
+          --text: #ecefec;
+          --muted: #a3ada3;
+          --border: #2c302c;
+          --accent: #4cc38a;
+          --error: #ff8a80;
+          --warning: #ffcf7d;
+          --info: #8ab8ff;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, "Segoe UI", Tahoma, Arial, sans-serif;
+        line-height: 1.7;
+      }
+      main { max-width: 1080px; margin: 0 auto; padding: 40px 20px 64px; }
+      h1 { font-size: 2rem; margin: 0 0 4px; }
+      h1 code { color: var(--accent); }
+      .sub { color: var(--muted); margin: 0 0 8px; }
+      .note {
+        border: 1px solid var(--border);
+        border-inline-start: 4px solid var(--accent);
+        background: var(--card);
+        border-radius: 10px;
+        padding: 12px 16px;
+        margin: 20px 0 24px;
+        font-size: 0.95rem;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: end;
+        margin-bottom: 20px;
+      }
+      .controls label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+      select, button {
+        padding: 8px 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--card);
+        color: var(--text);
+        font-size: 0.95rem;
+        font-family: inherit;
+        cursor: pointer;
+      }
+      button:hover { border-color: var(--accent); }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+        gap: 16px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px;
+        margin-bottom: 16px;
+      }
+      .card h2 { font-size: 1.05rem; margin: 0 0 10px; }
+      textarea {
+        width: 100%;
+        min-height: 150px;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: transparent;
+        color: var(--text);
+        font-size: 1rem;
+        font-family: inherit;
+        line-height: 1.8;
+        resize: vertical;
+      }
+      textarea.code {
+        direction: ltr;
+        text-align: left;
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 0.9rem;
+      }
+      textarea:focus, select:focus, button:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+      .summary { color: var(--muted); font-size: 0.9rem; margin: 10px 0 0; }
+      .summary strong { color: var(--text); }
+      ul.findings { list-style: none; margin: 12px 0 0; padding: 0; }
+      ul.findings li {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 12px;
+        margin-bottom: 8px;
+        font-size: 0.92rem;
+      }
+      .badge {
+        display: inline-block;
+        padding: 0 8px;
+        border-radius: 999px;
+        border: 1px solid currentColor;
+        font-size: 0.78rem;
+        font-weight: 700;
+        margin-inline-end: 6px;
+      }
+      .badge.error { color: var(--error); }
+      .badge.warning { color: var(--warning); }
+      .badge.info { color: var(--info); }
+      .rule { font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; }
+      .pos { color: var(--muted); font-size: 0.85rem; }
+      .suggestion { color: var(--muted); }
+      .excerpt {
+        display: block;
+        margin-top: 6px;
+        padding: 6px 10px;
+        border-radius: 8px;
+        background: var(--bg);
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 0.82rem;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .clean { color: var(--accent); font-weight: 600; margin-top: 12px; }
+      .previews {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 16px;
+      }
+      .preview {
+        border: 1px dashed var(--border);
+        border-radius: 10px;
+        padding: 14px;
+        min-height: 120px;
+      }
+      .preview h3 { margin: 0 0 8px; font-size: 0.9rem; color: var(--muted); }
+      .preview p { margin: 0 0 12px; white-space: pre-wrap; word-break: break-word; }
+      .chip {
+        display: inline-block;
+        border: 1px solid var(--accent);
+        border-radius: 8px;
+        padding: 4px 14px;
+        background: var(--bg);
+      }
+      footer { color: var(--muted); font-size: 0.9rem; margin-top: 32px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1><code>rtl-check</code> playground</h1>
+      <p class="sub">
+        فحص مشاكل العربية والاتجاه الثنائي (BiDi) في النصوص وCSS قبل أن تصل إلى المستخدم.
+      </p>
+      <div class="note">
+        <strong>محلي بالكامل:</strong> كل الفحص يعمل في متصفحك، لا تُرسل أي بيانات
+        ولا توجد أي اتصالات بالشبكة. النتائج إشارات للمراجعة البشرية، وليست بديلًا
+        عن معاينة الواجهة فعليًا في الاتجاهين.
+      </div>
+
+      <div class="controls">
+        <div>
+          <label for="direction-select">اتجاه الحاوية</label>
+          <select id="direction-select">
+            <option value="auto" selected>auto — كشف تلقائي</option>
+            <option value="rtl">rtl</option>
+            <option value="ltr">ltr</option>
+          </select>
+        </div>
+        <div>
+          <label for="numerals-select">نظام الأرقام المفضل</label>
+          <select id="numerals-select">
+            <option value="any" selected>أي نظام (تنبيه عند الخلط فقط)</option>
+            <option value="western">غربية 0-9</option>
+            <option value="arabic">مشرقية ٠-٩</option>
+          </select>
+        </div>
+        <button id="sample-problem" type="button">مثال فيه مشاكل</button>
+        <button id="sample-clean" type="button">مثال نظيف</button>
+      </div>
+
+      <div class="grid">
+        <section class="card">
+          <h2>النص</h2>
+          <textarea id="text-input" aria-label="النص المراد فحصه" spellcheck="false"></textarea>
+          <p class="summary" id="text-summary"></p>
+          <ul class="findings" id="text-findings"></ul>
+          <p class="clean" id="text-clean" hidden>✓ لا ملاحظات على النص</p>
+        </section>
+
+        <section class="card">
+          <h2>CSS</h2>
+          <textarea id="css-input" class="code" aria-label="CSS المراد فحصه" spellcheck="false"></textarea>
+          <p class="summary" id="css-summary"></p>
+          <ul class="findings" id="css-findings"></ul>
+          <p class="clean" id="css-clean" hidden>✓ لا ملاحظات على CSS</p>
+        </section>
+      </div>
+
+      <section class="card">
+        <h2>المعاينة جنبًا إلى جنب</h2>
+        <p class="summary">
+          نفس النص والتنسيق في الاتجاهين. لاحظ أين تقع علامات الترقيم والروابط والأرقام،
+          وكيف تتحرك البطاقة مع الخصائص الفيزيائية مقابل المنطقية.
+        </p>
+        <div class="previews">
+          <div class="preview" dir="rtl">
+            <h3>dir="rtl"</h3>
+            <p id="preview-rtl"></p>
+            <span class="chip" id="chip-rtl">بطاقة</span>
+          </div>
+          <div class="preview" dir="ltr">
+            <h3>dir="ltr"</h3>
+            <p id="preview-ltr"></p>
+            <span class="chip" id="chip-ltr">بطاقة</span>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        جرّب تغيير <code>margin-left</code> إلى <code>margin-inline-start</code> ولاحظ
+        البطاقة في المعاينة، أو لفّ الرابط في <code>&lt;bdi&gt;</code> داخل النص.
+      </footer>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
