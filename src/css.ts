@@ -362,7 +362,7 @@ export function checkUtilityClasses(input: string): Finding[] {
           length: base.length,
           message: `Utility class "${base}" is physical: it targets the same side in RTL.`,
           suggestion: rule.suggestion ?? `Use the logical equivalent "${replacement}" so it follows the writing direction.`,
-          fix: replacement,
+          ...(replacement ? { fix: replacement } : {}),
           source: "classes",
         }),
       );
