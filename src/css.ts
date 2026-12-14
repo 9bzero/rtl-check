@@ -317,7 +317,7 @@ export function checkCss(input: string, options: CheckOptions = {}): Finding[] {
  * Logical equivalents: ms-/me-, ps-/pe-, text-start/end,
  * float-start/end, start-/end-.
  */
-const UTILITY_RULES: Array<{ pattern: RegExp; replacement: (token: string) => string }> = [
+const UTILITY_RULES: Array<{  pattern: RegExp;  replacement?: (token: string) => string;  suggestion?: string;}> = [
   { pattern: /^-?ml-/, replacement: (t) => t.replace("ml-", "ms-") },
   { pattern: /^-?mr-/, replacement: (t) => t.replace("mr-", "me-") },
   { pattern: /^-?pl-/, replacement: (t) => t.replace("pl-", "ps-") },
@@ -331,7 +331,7 @@ const UTILITY_RULES: Array<{ pattern: RegExp; replacement: (token: string) => st
   { pattern: /^border-l(?:-|$)/, replacement: (t) => t.replace("border-l", "border-s") },
   { pattern: /^border-r(?:-|$)/, replacement: (t) => t.replace("border-r", "border-e") },
   { pattern: /^rounded-l(?:-|$)/, replacement: (t) => t.replace("rounded-l", "rounded-s") },
-  { pattern: /^rounded-r(?:-|$)/, replacement: (t) => t.replace("rounded-r", "rounded-e") },
+  { pattern: /^rounded-r(?:-|$)/, replacement: (t) => t.replace("rounded-r", "rounded-e") }, { pattern: /^-?scroll-ml-/, replacement: (t) => t.replace("scroll-ml-", "scroll-ms-") }, { pattern: /^-?scroll-mr-/, replacement: (t) => t.replace("scroll-mr-", "scroll-me-") }, { pattern: /^clear-left$/, replacement: () => "clear-start" }, { pattern: /^clear-right$/, replacement: () => "clear-end" }, { pattern: /^-?space-x-/, suggestion: "space-x-* has no logical equivalent; use gap-* on a flex or grid parent so spacing follows the writing direction." }, { pattern: /^-?divide-x-/, suggestion: "divide-x-* draws physical dividers; check the divider side manually in RTL, or use gap-* with borders on items." }, { pattern: /^origin-(?:left|right)$/, suggestion: "transform-origin has no logical utility equivalent; verify the origin side manually in RTL." }, { pattern: /^bg-(?:left|right)$/, suggestion: "background-position has no logical utility equivalent; verify the position manually in RTL." },
 ];
 
 export function checkUtilityClasses(input: string): Finding[] {
@@ -352,7 +352,7 @@ export function checkUtilityClasses(input: string): Finding[] {
       const base = token.split(":").pop() ?? token;
       const rule = UTILITY_RULES.find((r) => r.pattern.test(base));
       if (!rule) continue;
-      const replacement = rule.replacement(base);
+      const replacement = rule.replacement?.(base);
       const index = scope.offset + match.index + (token.length - base.length);
       findings.push(
         makeFinding(input, {
@@ -361,8 +361,8 @@ export function checkUtilityClasses(input: string): Finding[] {
           index,
           length: base.length,
           message: `Utility class "${base}" is physical: it targets the same side in RTL.`,
-          suggestion: `Use the logical equivalent "${replacement}" so it follows the writing direction.`,
-          fix: replacement,
+          suggestion: rule.suggestion ?? `Use the logical equivalent "${replacement}" so it follows the writing direction.`,
+          ...(replacement ? { fix: replacement } : {}),
           source: "classes",
         }),
       );
