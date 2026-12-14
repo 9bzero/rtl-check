@@ -1,0 +1,14 @@
+# Changelog
+
+## [Unreleased]
+
+### Added
+- `checkAiOutput()` (`src/ai-output.ts`) + CLI `--ai-output`: heuristic
+  lint rules for Arabic LLM/AI output before it is pasted into a UI —
+  unfilled placeholders (`{{name}}`, `[اسم]`, TODO), inline code and
+  Markdown links embedded in Arabic prose, fenced code blocks in
+  Arabic documents, English-only headings, numbered lists before
+  Arabic text, mixed-direction Markdown table rows, and trailing
+  Latin `...`. Deterministic local heuristics; no model is called.
+  `includeTextChecks: true` merges the general `checkText()` rules.
+  Findings carry `source: "ai-output"`.

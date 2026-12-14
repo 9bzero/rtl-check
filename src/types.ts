@@ -36,7 +36,7 @@ export interface Finding {
   /** Suggested replacement for the flagged span, when one is obvious. */
   fix?: string;
   /** Which checker produced the finding. */
-  source: "text" | "css" | "classes";
+  source: "text" | "css" | "classes" | "ai-output";
 }
 
 export interface CheckOptions {

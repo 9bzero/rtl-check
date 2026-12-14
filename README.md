@@ -1,5 +1,7 @@
 # rtl-check
 
+[![CI](https://github.com/9bzero/rtl-check/actions/workflows/ci.yml/badge.svg)](https://github.com/9bzero/rtl-check/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/9bzero/rtl-check)](https://github.com/9bzero/rtl-check/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Zero-dependency TypeScript checks for the Arabic/BiDi problems that
 usually surface only after an RTL locale ships: paragraphs laid out in
 the wrong direction, punctuation on the wrong side, mixed numeral
@@ -124,6 +126,20 @@ Text (`checkText`):
 | `unbalanced-bidi-control` | error | Isolate/embedding controls without their closer |
 | `presentation-forms` | info | Arabic presentation-form code points, usually pasted from a PDF |
 
+Arabic AI/LLM output (`checkAiOutput`, CLI `--ai-output`) — deterministic
+heuristics over the Markdown-ish text models emit, run locally before
+pasting model output into a UI. No model is called:
+
+| Rule | Severity | Catches |
+| --- | --- | --- |
+| `ai-placeholder` | warning | `{{name}}`, `[اسم الشركة]`, `TODO` leftovers |
+| `ai-inline-code` / `ai-markdown-link` | info | `` `code` `` / `[label](url)` inside Arabic prose without isolation |
+| `ai-code-fence` | info | Fenced code block in a mostly-Arabic document (needs `dir="ltr"` when rendered) |
+| `ai-english-heading` | info | English-only heading in a mostly-Arabic document |
+| `ai-numbered-list` | info | `1.` marker before Arabic list text |
+| `ai-table-row` | info | Markdown table row mixing Arabic with Latin/number cells |
+| `ai-trailing-ellipsis` | info | Arabic line ending in Latin `...` instead of `…` |
+
 CSS (`checkCss`) and utility classes (`checkUtilityClasses`):
 
 | Rule | Severity | Catches |
@@ -151,9 +167,11 @@ Output is `file:line:column  severity  rule-id  message` plus a
 suggestion line. Exit codes: `0` no warning/error findings, `1`
 findings at warning or above, `2` usage or I/O error. `--help` lists
 all flags (`--direction`, `--numerals`, `--allow`, `--json`,
-`--css`/`--text`).
+`--css`/`--text`, `--ai-output`).
 
 ## Playground
+
+Live at https://9bzero.github.io/rtl-check/ or run it locally:
 
 ```bash
 npm run dev            # or: npm run build:playground
@@ -172,6 +190,7 @@ physical vs logical properties are visible. Nothing leaves the device.
 | `checkCss(input, options?)` | `Finding[]` | CSS rules; declaration scanner, handles inline `style="…"` too |
 | `checkUtilityClasses(input)` | `Finding[]` | Physical utility classes in `class="…"`/`className="…"` or a bare class list |
 | `check(input, options?)` | `Finding[]` | All three checkers, for mixed HTML snippets |
+| `checkAiOutput(input, options?)` | `Finding[]` | Arabic AI-output rules above; `includeTextChecks: true` merges `checkText` |
 | `detectDirection(text)` | `"ltr" \| "rtl" \| "neutral"` | First strong character, like `dir="auto"` |
 | `analyzeText(input)` | `TextAnalysis` | Majority direction, per-paragraph breakdown, scripts, numeral systems |
 | `analyzeParagraphs(input)` | `ParagraphInfo[]` | One entry per line: majority vs first-strong direction, counts |

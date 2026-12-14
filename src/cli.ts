@@ -16,6 +16,7 @@
 import { readFile } from "node:fs/promises";
 import { checkCss, checkUtilityClasses } from "./css.js";
 import { checkText } from "./text.js";
+import { checkAiOutput } from "./ai-output.js";
 import { sortFindings, type CheckOptions, type Finding } from "./types.js";
 
 export const VERSION = "0.1.0";
@@ -28,6 +29,7 @@ Usage:
 Options:
   --css                  Treat input as CSS (default for .css/.scss/.less)
   --text                 Treat input as text (default otherwise)
+  --ai-output            Also lint Arabic AI/LLM output (Markdown, placeholders, headings)
   --direction <dir>      auto (default), rtl, or ltr
   --numerals <style>     any (default), western, or arabic
   --allow <property>     Allow a physical CSS property (repeatable)
@@ -60,12 +62,13 @@ const defaultIo: CliIo = {
 interface ParsedArgs {
   files: string[];
   mode: "auto" | "css" | "text";
+  aiOutput: boolean;
   json: boolean;
   options: CheckOptions;
 }
 
 function parseArgs(argv: string[]): ParsedArgs | { error: string } {
-  const parsed: ParsedArgs = { files: [], mode: "auto", json: false, options: {} };
+  const parsed: ParsedArgs = { files: [], mode: "auto", json: false, aiOutput: false, options: {} };
   const allow: string[] = [];
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i] ?? "";
@@ -73,6 +76,7 @@ function parseArgs(argv: string[]): ParsedArgs | { error: string } {
     if (arg === "--css") parsed.mode = "css";
     else if (arg === "--text") parsed.mode = "text";
     else if (arg === "--json") parsed.json = true;
+    else if (arg === "--ai-output") parsed.aiOutput = true;
     else if (arg === "--direction") {
       const value = next();
       if (value !== "auto" && value !== "rtl" && value !== "ltr") {
@@ -105,7 +109,7 @@ function findingsFor(name: string, content: string, parsed: ParsedArgs): Finding
   const findings =
     mode === "css"
       ? [...checkCss(content, parsed.options), ...checkUtilityClasses(content)]
-      : [...checkText(content, parsed.options), ...checkUtilityClasses(content)];
+      : [...checkText(content, parsed.options), ...(parsed.aiOutput ? checkAiOutput(content, parsed.options) : []), ...checkUtilityClasses(content)];
   return sortFindings(findings);
 }
 

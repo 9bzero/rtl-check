@@ -16,6 +16,7 @@ import { sortFindings, type CheckOptions, type Finding } from "./types.js";
 export { analyzeParagraphs, analyzeText, detectDirection, isolate } from "./direction.js";
 export { checkCss, checkUtilityClasses } from "./css.js";
 export { checkText } from "./text.js";
+export { checkAiOutput, type AiOutputOptions } from "./ai-output.js";
 export {
   summarize,
   type CheckOptions,
