@@ -1,5 +1,5 @@
 {
-  "author": "9bzero",
+  "author": "s (https://github.com/9bzero)",
   "bin": {
     "rtl-check": "./dist/cli.js"
   },
@@ -35,7 +35,9 @@
     "css-logical-properties",
     "unicode",
     "typescript",
-    "lint"
+    "lint",
+    "local-first",
+    "developer-tools"
   ],
   "license": "MIT",
   "main": "./dist/index.js",
@@ -59,5 +61,11 @@
   "type": "module",
   "types": "./dist/index.d.ts",
   "version": "0.1.0",
-  "homepage": "https://9bzero.github.io/rtl-check/"
+  "homepage": "https://9bzero.github.io/rtl-check/",
+  "bugs": {
+    "url": "https://github.com/9bzero/rtl-check/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }

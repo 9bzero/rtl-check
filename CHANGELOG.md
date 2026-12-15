@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Added
+
+- Community and package metadata: contribution and security guides, issue and pull-request templates, README badges, related-tool links, and npm-ready repository metadata.
+
+### Added
 - `checkAiOutput()` (`src/ai-output.ts`) + CLI `--ai-output`: heuristic
   lint rules for Arabic LLM/AI output before it is pasted into a UI —
   unfilled placeholders (`{{name}}`, `[اسم]`, TODO), inline code and
