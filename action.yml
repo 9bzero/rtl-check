@@ -1,0 +1,45 @@
+name: rtl-check
+description: Check Arabic/BiDi text and CSS for RTL problems in CI
+branding:
+  icon: align-right
+  color: blue
+inputs:
+  files:
+    description: Space-separated text/CSS files to check (globs are expanded by the shell)
+    required: true
+  direction:
+    description: Expected paragraph direction (auto, rtl, or ltr)
+    required: false
+    default: auto
+  numerals:
+    description: Numeral style to enforce (any, western, or arabic)
+    required: false
+    default: any
+  ai-output:
+    description: Also lint Arabic AI/LLM output rules (true or false)
+    required: false
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20
+    - name: Build rtl-check
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        npm ci --ignore-scripts
+        npm run build
+    - name: Run rtl-check
+      shell: bash
+      env:
+        RTL_FILES: ${{ inputs.files }}
+        RTL_DIRECTION: ${{ inputs.direction }}
+        RTL_NUMERALS: ${{ inputs.numerals }}
+        RTL_AI_OUTPUT: ${{ inputs.ai-output }}
+      run: |
+        args=(--direction "$RTL_DIRECTION" --numerals "$RTL_NUMERALS")
+        if [ "$RTL_AI_OUTPUT" = "true" ]; then args+=(--ai-output); fi
+        # shellcheck disable=SC2086
+        node "${{ github.action_path }}/dist/cli.js" "${args[@]}" $RTL_FILES

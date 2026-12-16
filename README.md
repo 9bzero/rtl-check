@@ -169,6 +169,24 @@ findings at warning or above, `2` usage or I/O error. `--help` lists
 all flags (`--direction`, `--numerals`, `--allow`, `--json`,
 `--css`/`--text`, `--ai-output`).
 
+## GitHub Action
+
+Run the same checks in CI with the composite action in this repository:
+
+```yaml
+- uses: 9bzero/rtl-check@main
+  with:
+    files: "src/*.css content/*.md"
+    direction: rtl        # auto (default) | rtl | ltr
+    numerals: western     # any (default) | western | arabic
+    ai-output: "true"     # also lint Arabic AI/LLM output rules
+```
+
+The step fails when the CLI reports a finding at warning severity or
+above (exit code 1), so Arabic/BiDi regressions block the pull request
+instead of reaching users. Pin a release tag instead of `main` once
+you depend on it.
+
 ## Playground
 
 Live at https://9bzero.github.io/rtl-check/ or run it locally:
