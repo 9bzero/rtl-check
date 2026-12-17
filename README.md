@@ -111,6 +111,8 @@ Text (`checkText`):
 | `leading-punctuation` | warning | Sentence punctuation at the start of an Arabic paragraph (visual-order typing) |
 | `unisolated-url` / `-email` / `-code` / `-phone` | warning | LTR values embedded in RTL text without `<bdi>`/`dir`/isolates |
 | `unisolated-unit` | info | `25 MB`, `100 SAR`, … inside Arabic text |
+| `unisolated-mention` | warning | `@handle` inside Arabic text — the neutral `@` can render on the far side of the handle |
+| `unisolated-hashtag` | info | Latin `#hashtag` inside Arabic text (Arabic hashtags and hex colours are not flagged) |
 | `unisolated-rtl-run` | info | Arabic run next to a number/bracket inside LTR text |
 | `arabic-punctuation` | info | `,` `;` `?` inside Arabic text instead of `،` `؛` `؟` |
 | `space-before-punctuation` | info | `مرحبا .` — gap before punctuation |

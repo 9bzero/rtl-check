@@ -99,6 +99,42 @@ describe("embedded LTR tokens", () => {
     expect(ruleIds("التاريخ 12/03/2026 هو الموعد النهائي")).not.toContain("unisolated-code");
   });
 
+  it("flags a mention inside Arabic text", () => {
+    const findings = checkText("تابع حساب @example_user لمزيد من التحديثات اليومية");
+    const mention = findings.find((f) => f.ruleId === "unisolated-mention");
+    expect(mention?.severity).toBe("warning");
+    expect(mention?.fix).toBe("\u2068@example_user\u2069");
+    // The handle is one token: no separate code finding for the underscore.
+    expect(findings.map((f) => f.ruleId)).not.toContain("unisolated-code");
+  });
+
+  it("does not treat an email address as a mention", () => {
+    const ids = ruleIds("راسلنا على support@example.com وسنرد قريبًا");
+    expect(ids).toContain("unisolated-email");
+    expect(ids).not.toContain("unisolated-mention");
+  });
+
+  it("flags a Latin hashtag inside Arabic text", () => {
+    const findings = checkText("شارك في وسم #OpenSource مع المجتمع العربي اليوم");
+    const hashtag = findings.find((f) => f.ruleId === "unisolated-hashtag");
+    expect(hashtag?.severity).toBe("info");
+    expect(hashtag?.fix).toBe("\u2068#OpenSource\u2069");
+  });
+
+  it("accepts an Arabic hashtag, a hex colour and a Markdown anchor", () => {
+    expect(ruleIds("شارك في وسم #برمجيات_حرة مع المجتمع")).not.toContain("unisolated-hashtag");
+    expect(ruleIds("لون الخلفية هو #a1b2c3 في التصميم الحالي")).not.toContain(
+      "unisolated-hashtag",
+    );
+    expect(ruleIds("راجع [القسم](#installation) لمزيد من التفاصيل")).not.toContain(
+      "unisolated-hashtag",
+    );
+  });
+
+  it("accepts mentions and hashtags in plain English text", () => {
+    expect(checkText("Follow @example_user and #OpenSource for updates")).toEqual([]);
+  });
+
   it("flags an international phone number inside Arabic text", () => {
     expect(ruleIds("اتصل بنا على +966 55 123 4567 في أي وقت")).toContain("unisolated-phone");
   });

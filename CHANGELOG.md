@@ -4,6 +4,7 @@
 
 ### Added
 
+- `unisolated-mention` (warning) and `unisolated-hashtag` (info) text rules: Latin `@handle` / `#hashtag` values embedded in Arabic text without bidi isolation. Arabic hashtags, hex colours, Markdown anchors and email addresses are not flagged as mentions/hashtags.
 - Composite GitHub Action (`action.yml`) to run the text/CSS checks in CI, with `files`, `direction`, `numerals`, and `ai-output` inputs.
 - Community and package metadata: contribution and security guides, issue and pull-request templates, README badges, related-tool links, and npm-ready repository metadata.
 

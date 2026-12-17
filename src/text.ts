@@ -34,7 +34,7 @@ import {
 type Range = readonly [number, number];
 
 interface Token {
-  kind: "url" | "email" | "code" | "phone" | "unit";
+  kind: "url" | "email" | "code" | "phone" | "unit" | "mention" | "hashtag";
   index: number;
   length: number;
   text: string;
@@ -46,6 +46,8 @@ const TOKEN_SEVERITY: Record<Token["kind"], Severity> = {
   code: "warning",
   phone: "warning",
   unit: "info",
+  mention: "warning",
+  hashtag: "info",
 };
 
 const TOKEN_LABEL: Record<Token["kind"], string> = {
@@ -54,6 +56,8 @@ const TOKEN_LABEL: Record<Token["kind"], string> = {
   code: "code-like token",
   phone: "phone number",
   unit: "number with a Latin unit",
+  mention: "mention",
+  hashtag: "hashtag",
 };
 
 function overlaps(index: number, length: number, ranges: ReadonlyArray<Range>): boolean {
@@ -76,6 +80,20 @@ function collectTokens(input: string, tags: Range[]): Token[] {
   }
   for (const match of input.matchAll(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g)) {
     push("email", match.index, match[0]);
+  }
+  // Mentions and Latin hashtags: the leading @/# is direction-neutral, so
+  // in RTL text it can render on the far side of the handle, detached
+  // from the word it belongs to. Arabic hashtags (#وسم) are RTL already
+  // and are not flagged; hex colours (#1a2b3c) are not hashtags.
+  for (const match of input.matchAll(/(?<![\w@.])@[A-Za-z][A-Za-z0-9_]{1,29}(?:\.[A-Za-z0-9_]+)*/g)) {
+    push("mention", match.index, match[0]);
+  }
+  for (const match of input.matchAll(/(?<![\w#([\[])#[A-Za-z][A-Za-z0-9_]{1,}/g)) {
+    const body = match[0].slice(1);
+    if (/^[0-9a-fA-F]+$/.test(body) && /\d/.test(body) && [3, 4, 6, 8].includes(body.length)) {
+      continue;
+    }
+    push("hashtag", match.index, match[0]);
   }
   const codePatterns: RegExp[] = [
     /\b[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*\([^)\n]*\)/g, // foo(), obj.method(x)
@@ -109,7 +127,15 @@ function collectTokens(input: string, tags: Range[]): Token[] {
 
   // Keep the longest token where matches overlap (URL beats the dotted
   // host inside it, a call beats the identifier inside it, …).
-  const priority: Record<Token["kind"], number> = { url: 0, email: 1, phone: 2, code: 3, unit: 4 };
+  const priority: Record<Token["kind"], number> = {
+    url: 0,
+    email: 1,
+    phone: 2,
+    mention: 3,
+    hashtag: 4,
+    code: 5,
+    unit: 6,
+  };
   found.sort(
     (a, b) => a.index - b.index || priority[a.kind] - priority[b.kind] || b.length - a.length,
   );
@@ -150,7 +176,14 @@ export function checkText(input: string, options: CheckOptions = {}): Finding[] 
   const paragraphs = analyzeParagraphs(input);
   const tokens = collectTokens(input, tags);
   const hardTokenRanges: Range[] = tokens
-    .filter((t) => t.kind === "url" || t.kind === "email" || t.kind === "code")
+    .filter(
+      (t) =>
+        t.kind === "url" ||
+        t.kind === "email" ||
+        t.kind === "code" ||
+        t.kind === "mention" ||
+        t.kind === "hashtag",
+    )
     .map((t) => [t.index, t.index + t.length]);
 
   const add = (
