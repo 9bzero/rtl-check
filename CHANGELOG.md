@@ -1,6 +1,16 @@
 # Changelog
 
-## [Unreleased]
+## [0.2.0] - 2026-12-26
+
+### Added
+- Safe autofixes: `fixCss`/`fixText`/`applyFixes` and CLI `--fix`
+  (physical CSS/Tailwind to logical, bidi isolation; judgement calls
+  are never rewritten). Playground gains an apply-fixes button.
+- SARIF 2.1.0 output (`toSarif`, CLI `--format sarif`) and
+  `--fail-on error|warning|info|never`.
+- Published labeled benchmark corpus (`benchmark/`, 26 cases) with
+  recorded precision/recall; README rewrite, FAQ, `docs/COMPARISON.md`.
+
 
 ### Added
 

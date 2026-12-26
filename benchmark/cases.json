@@ -1,0 +1,201 @@
+{
+  "description": "Synthetic labeled corpus: each case lists the rule ids that must fire (subset match per case; extra info findings are counted separately in run.mjs). Regression evidence, not field accuracy.",
+  "cases": [
+    {
+      "id": "clean-ar",
+      "kind": "text",
+      "input": "مرحبا بالعالم، كيف حالك اليوم؟",
+      "expectedRules": []
+    },
+    {
+      "id": "clean-en",
+      "kind": "text",
+      "input": "Hello world, this is a plain English sentence.",
+      "expectedRules": []
+    },
+    {
+      "id": "clean-isolated",
+      "kind": "text",
+      "input": "راجع <bdi>https://example.com/docs</bdi> للمزيد من التفاصيل",
+      "expectedRules": []
+    },
+    {
+      "id": "url",
+      "kind": "text",
+      "input": "راجع https://example.com/docs للمزيد من التفاصيل",
+      "expectedRules": [
+        "unisolated-url"
+      ]
+    },
+    {
+      "id": "email",
+      "kind": "text",
+      "input": "راسلنا على support@example.com في أي وقت",
+      "expectedRules": [
+        "unisolated-email"
+      ]
+    },
+    {
+      "id": "mention",
+      "kind": "text",
+      "input": "تابع حسابنا @example على المنصة لمزيد من الأخبار",
+      "expectedRules": [
+        "unisolated-mention"
+      ]
+    },
+    {
+      "id": "hashtag",
+      "kind": "text",
+      "input": "شارك في وسم #SaudiCoffee اليوم معنا",
+      "expectedRules": [
+        "unisolated-hashtag"
+      ]
+    },
+    {
+      "id": "mixed-num",
+      "kind": "text",
+      "input": "لديك ٥ رسائل و 3 إشعارات جديدة",
+      "expectedRules": [
+        "mixed-numerals"
+      ]
+    },
+    {
+      "id": "percent",
+      "kind": "text",
+      "input": "خصم 50% على جميع المنتجات اليوم فقط",
+      "expectedRules": [
+        "percent-sign"
+      ]
+    },
+    {
+      "id": "arabic-punct",
+      "kind": "text",
+      "input": "مرحبا بالعالم, كيف حالك اليوم",
+      "expectedRules": [
+        "arabic-punctuation"
+      ]
+    },
+    {
+      "id": "unbalanced",
+      "kind": "text",
+      "input": "مرحبا (بالعالم كيف حالك",
+      "expectedRules": [
+        "unbalanced-bracket"
+      ]
+    },
+    {
+      "id": "leading-punct",
+      "kind": "text",
+      "input": ".مرحبا بالعالم كيف حالك اليوم",
+      "expectedRules": [
+        "leading-punctuation"
+      ]
+    },
+    {
+      "id": "direction",
+      "kind": "text",
+      "input": "React مكتبة لبناء واجهات المستخدم الحديثة",
+      "expectedRules": [
+        "paragraph-direction"
+      ]
+    },
+    {
+      "id": "unit",
+      "kind": "text",
+      "input": "حجم الملف 25 MB فقط لا غير",
+      "expectedRules": [
+        "unisolated-unit"
+      ]
+    },
+    {
+      "id": "phone",
+      "kind": "text",
+      "input": "اتصل بنا على +966500000000 في أي وقت",
+      "expectedRules": [
+        "unisolated-phone"
+      ]
+    },
+    {
+      "id": "clean-css",
+      "kind": "css",
+      "input": ".card { margin-inline-start: 16px; text-align: start; }",
+      "expectedRules": []
+    },
+    {
+      "id": "phys-prop",
+      "kind": "css",
+      "input": ".card { margin-left: 16px; }",
+      "expectedRules": [
+        "physical-property"
+      ]
+    },
+    {
+      "id": "phys-value",
+      "kind": "css",
+      "input": ".card { text-align: left; }",
+      "expectedRules": [
+        "physical-value"
+      ]
+    },
+    {
+      "id": "phys-float",
+      "kind": "css",
+      "input": ".card { float: right; }",
+      "expectedRules": [
+        "physical-value"
+      ]
+    },
+    {
+      "id": "asym",
+      "kind": "css",
+      "input": ".card { margin: 0 8px 0 16px; }",
+      "expectedRules": [
+        "asymmetric-shorthand"
+      ]
+    },
+    {
+      "id": "css-dir",
+      "kind": "css",
+      "input": ".card { direction: rtl; }",
+      "expectedRules": [
+        "css-direction"
+      ]
+    },
+    {
+      "id": "utility",
+      "kind": "text",
+      "input": "<div class=\"ml-4 text-left\">مرحبا</div>",
+      "expectedRules": [
+        "physical-utility-class"
+      ]
+    },
+    {
+      "id": "clean-utility",
+      "kind": "text",
+      "input": "<div class=\"ms-4 text-start\">مرحبا</div>",
+      "expectedRules": []
+    },
+    {
+      "id": "ai-placeholder",
+      "kind": "ai",
+      "input": "مرحبا {{name}}، أهلا بك في منصتنا",
+      "expectedRules": [
+        "ai-placeholder"
+      ]
+    },
+    {
+      "id": "ai-heading",
+      "kind": "ai",
+      "input": "# Introduction\nهذا نص عربي طويل يشرح الموضوع بالتفصيل الكامل",
+      "expectedRules": [
+        "ai-english-heading"
+      ]
+    },
+    {
+      "id": "clean-ai",
+      "kind": "ai",
+      "input": "# مقدمة\nهذا نص عربي طويل يشرح الموضوع بالتفصيل الكامل",
+      "expectedRules": []
+    }
+  ]
+}

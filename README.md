@@ -1,36 +1,52 @@
-# rtl-check
+# Will this Arabic UI break when it flips to RTL?
 
-[![CI](https://github.com/9bzero/rtl-check/actions/workflows/ci.yml/badge.svg)](https://github.com/9bzero/rtl-check/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/9bzero/rtl-check)](https://github.com/9bzero/rtl-check/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/9bzero/rtl-check/actions/workflows/ci.yml/badge.svg)](https://github.com/9bzero/rtl-check/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/9bzero/rtl-check)](https://github.com/9bzero/rtl-check/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Node >=18](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](package.json)
 
-Zero-dependency TypeScript checks for the Arabic/BiDi problems that
-usually surface only after an RTL locale ships: paragraphs laid out in
-the wrong direction, punctuation on the wrong side, mixed numeral
-systems, URLs/emails/code jumping around inside Arabic sentences,
-unbalanced brackets, and physical CSS properties that should be
-logical ones.
+**Catch Arabic/BiDi bugs before your users do.** `rtl-check` flags
+paragraphs laid out in the wrong direction, punctuation on the wrong
+side, mixed numeral systems, URLs/emails/mentions jumping around inside
+Arabic sentences, unbalanced brackets and bidi controls, Arabic AI-output
+slop, and physical CSS/Tailwind properties that should be logical ones —
+with a concrete fix for each finding, and safe autofixes for the
+mechanical ones.
+
+- **Local and heuristic:** zero runtime dependencies, no network, runs on the string you pass in.
+- **Fix, don't just flag:** `--fix` rewrites physical CSS to logical and isolates embedded LTR values.
+- **CI-ready:** exit codes, `--fail-on`, JSON and SARIF for code scanning, plus a composite GitHub Action.
+- **Arabic-first:** numeral systems, Arabic punctuation, presentation forms and AI-output rules are first-class.
 
 أداة TypeScript بدون أي اعتماديات لفحص مشاكل العربية والاتجاه الثنائي
-(BiDi) في النصوص وCSS قبل الإطلاق.
+(BiDi) في النصوص وCSS قبل الإطلاق، مع إصلاحات آمنة تلقائية.
 
-> **Local and heuristic.** Everything runs on the string you pass in —
-> no network calls, no data collection. Findings are signals for human
-> review, not proof that rendering is wrong: real layout depends on
-> markup, `dir` attributes and fonts. This is not a full
-> implementation of the Unicode Bidirectional Algorithm, and it does
-> not replace previewing the UI in both directions.
+**[Try it in your browser](https://9bzero.github.io/rtl-check/)** — paste text and CSS, preview both directions, apply safe fixes. Nothing leaves the device.
 
-## Install
-
-From a clone:
+## 10-second demo
 
 ```bash
-npm install
-npm run build        # library + CLI → dist/ (ESM + .d.ts)
-npm run dev          # playground
+git clone https://github.com/9bzero/rtl-check.git && cd rtl-check
+npm install && npm run build
+echo 'راجع https://example.com/docs للمزيد' | node dist/cli.js
+node dist/cli.js --fix src/*.css        # physical -> logical, in place
+node benchmark/run.mjs                  # published labeled corpus
 ```
 
-Requires Node.js ≥ 18 or a modern browser. Ships ESM with TypeScript
-declarations; the library itself has no runtime dependencies.
+Requires Node.js ≥ 18 (or a modern browser for the library). Not on the
+npm registry yet; clone-and-build is the supported install path.
+
+## Evidence, not adjectives
+
+| Check | Published result |
+| --- | ---: |
+| Labeled benchmark cases | 26 (Arabic text, CSS, utility classes, AI output, clean controls) |
+| Precision / recall on that corpus | 1.00 / 1.00 (tp 20, fp 0, fn 0) |
+| Tests | 112 passing |
+| Rules | 20+ text rules, 8 CSS/class rules, 7 Arabic AI-output rules |
+
+Reproduce it: `npm run build && node benchmark/run.mjs`. The corpus is
+synthetic and published in [`benchmark/`](benchmark/) — regression
+evidence, not field accuracy. How it compares with rtlint, rtl-text-tools,
+stylelint plugins and RTLCSS, including where they are stronger:
+[`docs/COMPARISON.md`](docs/COMPARISON.md).
 
 ## Usage
 
@@ -169,7 +185,8 @@ Output is `file:line:column  severity  rule-id  message` plus a
 suggestion line. Exit codes: `0` no warning/error findings, `1`
 findings at warning or above, `2` usage or I/O error. `--help` lists
 all flags (`--direction`, `--numerals`, `--allow`, `--json`,
-`--css`/`--text`, `--ai-output`).
+`--css`/`--text`, `--ai-output`, `--fix`,
+`--format text|json|sarif`, `--fail-on`).
 
 ## GitHub Action
 
@@ -216,6 +233,9 @@ physical vs logical properties are visible. Nothing leaves the device.
 | `analyzeParagraphs(input)` | `ParagraphInfo[]` | One entry per line: majority vs first-strong direction, counts |
 | `isolate(value)` | `string` | Wrap in FSI…PDI for plain-text contexts |
 | `summarize(findings)` | `{ error, warning, info, total }` | Severity counts |
+| `fixCss(input, options?)` / `fixText(input, options?)` | `{ output, applied, skipped }` | Safe mechanical fixes only |
+| `applyFixes(input, findings)` | `{ output, applied, skipped }` | Apply safe fixes from any finding list |
+| `toSarif(report, version?)` | SARIF 2.1.0 object | For GitHub code scanning |
 
 ### Honest limits
 
@@ -242,6 +262,28 @@ physical vs logical properties are visible. Nothing leaves the device.
 - **Plain English words inside Arabic are not flagged** — they render
   fine as an LTR run. Only values whose neighbours can reorder
   (URLs, emails, code, phones, units) are flagged.
+
+## FAQ
+
+**Does a clean result mean the page renders correctly?** No. Findings are
+heuristics over strings; real layout depends on markup, `dir` attributes
+and fonts. Preview both directions — the playground does exactly that.
+
+**What does `--fix` change?** Only mechanical replacements: physical CSS
+properties/values and Tailwind classes become logical ones, and embedded
+URLs/emails/code/phones/mentions/hashtags get bidi isolation. Direction,
+punctuation and numeral findings are judgement calls and are never
+rewritten. Re-run after fixing to see what remains.
+
+**How is this different from RTLCSS or a stylelint plugin?** RTLCSS flips
+a stylesheet at build time; stylelint plugins cover CSS only. rtl-check
+checks the Arabic text itself (direction, numerals, isolation, AI
+output) alongside CSS and utility classes, in one zero-dependency pass.
+Broader tools exist — see [`docs/COMPARISON.md`](docs/COMPARISON.md).
+
+**Can I use it in CI?** Yes: the composite action in this repo, SARIF
+output for code scanning, `--fail-on error|warning|info|never`, and
+exit codes (0 clean, 1 findings at the gate, 2 usage/IO error).
 
 ## Development
 

@@ -17,6 +17,8 @@ export { analyzeParagraphs, analyzeText, detectDirection, isolate } from "./dire
 export { checkCss, checkUtilityClasses } from "./css.js";
 export { checkText } from "./text.js";
 export { checkAiOutput, type AiOutputOptions } from "./ai-output.js";
+export { applyFixes, fixCss, fixText, SAFE_FIX_RULES, type FixResult } from "./fix.js";
+export { toSarif, type FileReport } from "./sarif.js";
 export {
   summarize,
   type CheckOptions,

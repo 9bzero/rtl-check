@@ -3,7 +3,7 @@
   "bin": {
     "rtl-check": "./dist/cli.js"
   },
-  "description": "Zero-dependency TypeScript checks for Arabic/BiDi issues in text and CSS: paragraph direction, punctuation, mixed numerals, unisolated URLs/emails/code, unbalanced brackets, and physical vs logical CSS properties.",
+  "description": "Will this Arabic UI break in RTL? Zero-dependency TypeScript checks for Arabic/BiDi text, CSS and Tailwind classes, with safe autofixes, SARIF output, and Arabic AI-output lint.",
   "devDependencies": {
     "@types/node": "^22.0.0",
     "typescript": "^5.9.0",
@@ -23,9 +23,12 @@
   },
   "files": [
     "dist",
+    "benchmark",
+    "docs",
     "README.md",
     "LICENSE",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "action.yml"
   ],
   "keywords": [
     "rtl",
@@ -55,12 +58,13 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "benchmark": "npm run build && node benchmark/run.mjs"
   },
   "sideEffects": false,
   "type": "module",
   "types": "./dist/index.d.ts",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "homepage": "https://9bzero.github.io/rtl-check/",
   "bugs": {
     "url": "https://github.com/9bzero/rtl-check/issues"

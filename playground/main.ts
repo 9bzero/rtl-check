@@ -3,6 +3,8 @@ import {
   checkCss,
   checkText,
   checkUtilityClasses,
+  fixCss,
+  fixText,
   summarize,
   type CheckOptions,
   type Finding,
@@ -162,5 +164,10 @@ directionSelect.addEventListener("change", update);
 numeralsSelect.addEventListener("change", update);
 el("sample-problem").addEventListener("click", () => loadSample(PROBLEM_TEXT, PROBLEM_CSS));
 el("sample-clean").addEventListener("click", () => loadSample(CLEAN_TEXT, CLEAN_CSS));
+el("apply-fixes").addEventListener("click", () => {
+  textInput.value = fixText(textInput.value, currentOptions()).output;
+  cssInput.value = fixCss(cssInput.value, currentOptions()).output;
+  update();
+});
 
 loadSample(PROBLEM_TEXT, PROBLEM_CSS);

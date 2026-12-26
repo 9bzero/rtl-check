@@ -13,13 +13,15 @@
  * else gets the text + utility-class checks. --css / --text force a mode.
  */
 
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { checkCss, checkUtilityClasses } from "./css.js";
 import { checkText } from "./text.js";
 import { checkAiOutput } from "./ai-output.js";
-import { sortFindings, type CheckOptions, type Finding } from "./types.js";
+import { sortFindings, type CheckOptions, type Finding, type Severity } from "./types.js";
+import { applyFixes } from "./fix.js";
+import { toSarif } from "./sarif.js";
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.2.0";
 
 const HELP = `rtl-check ${VERSION} — Arabic/BiDi checks for text and CSS
 
@@ -33,7 +35,11 @@ Options:
   --direction <dir>      auto (default), rtl, or ltr
   --numerals <style>     any (default), western, or arabic
   --allow <property>     Allow a physical CSS property (repeatable)
-  --json                 Print findings as JSON
+  --json                 Print findings as JSON (same as --format json)
+  --format <fmt>         text (default), json, or sarif (code scanning)
+  --fix                  Apply safe fixes in place (files only): physical
+                         CSS/utility classes, bidi isolation of LTR values
+  --fail-on <severity>   error, warning (default), info, or never
   --help                 Show this help
   --version              Show version
 
@@ -43,6 +49,7 @@ Exit codes: 0 clean, 1 warning/error findings, 2 usage or I/O error.
 
 export interface CliIo {
   readFile: (path: string) => Promise<string>;
+  writeFile?: (path: string, content: string) => Promise<void>;
   readStdin: () => Promise<string>;
   write: (text: string) => void;
   writeError: (text: string) => void;
@@ -50,6 +57,7 @@ export interface CliIo {
 
 const defaultIo: CliIo = {
   readFile: (path) => readFile(path, "utf8"),
+  writeFile: (path, content) => writeFile(path, content, "utf8"),
   readStdin: async () => {
     const chunks: Buffer[] = [];
     for await (const chunk of process.stdin) chunks.push(chunk as Buffer);
@@ -64,18 +72,35 @@ interface ParsedArgs {
   mode: "auto" | "css" | "text";
   aiOutput: boolean;
   json: boolean;
+  format: "text" | "json" | "sarif";
+  fix: boolean;
+  failOn: Severity | "never";
   options: CheckOptions;
 }
 
 function parseArgs(argv: string[]): ParsedArgs | { error: string } {
-  const parsed: ParsedArgs = { files: [], mode: "auto", json: false, aiOutput: false, options: {} };
+  const parsed: ParsedArgs = { files: [], mode: "auto", json: false, aiOutput: false, format: "text", fix: false, failOn: "warning", options: {} };
   const allow: string[] = [];
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i] ?? "";
     const next = (): string | undefined => argv[(i += 1)];
     if (arg === "--css") parsed.mode = "css";
     else if (arg === "--text") parsed.mode = "text";
-    else if (arg === "--json") parsed.json = true;
+    else if (arg === "--json") { parsed.json = true; parsed.format = "json"; }
+    else if (arg === "--fix") parsed.fix = true;
+    else if (arg === "--format") {
+      const value = next();
+      if (value !== "text" && value !== "json" && value !== "sarif") {
+        return { error: `--format expects text, json, or sarif (got "${value ?? ""}")` };
+      }
+      parsed.format = value;
+    } else if (arg === "--fail-on") {
+      const value = next();
+      if (value !== "error" && value !== "warning" && value !== "info" && value !== "never") {
+        return { error: `--fail-on expects error, warning, info, or never (got "${value ?? ""}")` };
+      }
+      parsed.failOn = value;
+    }
     else if (arg === "--ai-output") parsed.aiOutput = true;
     else if (arg === "--direction") {
       const value = next();
@@ -128,6 +153,10 @@ export async function runCli(argv: string[], io: CliIo = defaultIo): Promise<num
     return 2;
   }
 
+  if (parsed.fix && parsed.files.length === 0) {
+    io.writeError("rtl-check: --fix needs file arguments (it rewrites files in place)\n");
+    return 2;
+  }
   const inputs = parsed.files.length > 0 ? parsed.files : ["-"];
   const report: Array<{ file: string; findings: Finding[] }> = [];
   let worst = 0;
@@ -140,12 +169,24 @@ export async function runCli(argv: string[], io: CliIo = defaultIo): Promise<num
       io.writeError(`rtl-check: cannot read ${name}: ${(error as Error).message}\n`);
       return 2;
     }
-    const findings = findingsFor(name, content, parsed);
+    let findings = findingsFor(name, content, parsed);
+    if (parsed.fix) {
+      const fixed = applyFixes(content, findings);
+      if (fixed.applied.length > 0) {
+        if (!io.writeFile) { io.writeError("rtl-check: --fix is not available in this environment\n"); return 2; }
+        await io.writeFile(name, fixed.output);
+        io.write(`${name}: applied ${fixed.applied.length} safe fix(es)\n`);
+        findings = findingsFor(name, fixed.output, parsed);
+      }
+    }
     report.push({ file: name === "-" ? "<stdin>" : name, findings });
-    if (findings.some((f) => f.severity === "error" || f.severity === "warning")) worst = 1;
+    const rank: Record<Severity, number> = { error: 0, warning: 1, info: 2 };
+    if (parsed.failOn !== "never" && findings.some((f) => rank[f.severity] <= rank[parsed.failOn as Severity])) worst = 1;
   }
 
-  if (parsed.json) {
+  if (parsed.format === "sarif") {
+    io.write(`${JSON.stringify(toSarif(report, VERSION), null, 2)}\n`);
+  } else if (parsed.format === "json") {
     io.write(`${JSON.stringify(report, null, 2)}\n`);
   } else {
     for (const { file, findings } of report) {
