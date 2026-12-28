@@ -1,8 +1,8 @@
-# Will this Arabic UI break when it flips to RTL?
+# rtl-check
 
 [![CI](https://github.com/9bzero/rtl-check/actions/workflows/ci.yml/badge.svg)](https://github.com/9bzero/rtl-check/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/9bzero/rtl-check)](https://github.com/9bzero/rtl-check/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Node >=18](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](package.json)
 
-**Catch Arabic/BiDi bugs before your users do.** `rtl-check` flags
+**Checks Arabic/BiDi text and CSS for RTL problems.** `rtl-check` flags
 paragraphs laid out in the wrong direction, punctuation on the wrong
 side, mixed numeral systems, URLs/emails/mentions jumping around inside
 Arabic sentences, unbalanced brackets and bidi controls, Arabic AI-output
@@ -20,7 +20,7 @@ mechanical ones.
 
 **[Try it in your browser](https://9bzero.github.io/rtl-check/)** — paste text and CSS, preview both directions, apply safe fixes. Nothing leaves the device.
 
-## 10-second demo
+## Running it
 
 ```bash
 git clone https://github.com/9bzero/rtl-check.git && cd rtl-check
@@ -33,7 +33,7 @@ node benchmark/run.mjs                  # published labeled corpus
 Requires Node.js ≥ 18 (or a modern browser for the library). Not on the
 npm registry yet; clone-and-build is the supported install path.
 
-## Evidence, not adjectives
+## Benchmark
 
 | Check | Published result |
 | --- | ---: |
@@ -237,7 +237,7 @@ physical vs logical properties are visible. Nothing leaves the device.
 | `applyFixes(input, findings)` | `{ output, applied, skipped }` | Apply safe fixes from any finding list |
 | `toSarif(report, version?)` | SARIF 2.1.0 object | For GitHub code scanning |
 
-### Honest limits
+### Limitations
 
 - **Heuristics, not rendering.** A clean result does not guarantee the
   page looks right, and a finding is sometimes intentional (a physical
@@ -263,7 +263,7 @@ physical vs logical properties are visible. Nothing leaves the device.
   fine as an LTR run. Only values whose neighbours can reorder
   (URLs, emails, code, phones, units) are flagged.
 
-## FAQ
+## Questions
 
 **Does a clean result mean the page renders correctly?** No. Findings are
 heuristics over strings; real layout depends on markup, `dir` attributes
@@ -301,10 +301,7 @@ npm run build:playground
 
 ## Related tools
 
-Part of a small local-first toolkit for Arabic AI workflows:
-
 - [arabic-prompt-check](https://github.com/9bzero/arabic-prompt-check) — lint Arabic prompts before they reach a model.
 - [ai-output-validator](https://github.com/9bzero/ai-output-validator) — validate structured model output and flag leaks.
 - [rag-eval-lite](https://github.com/9bzero/rag-eval-lite) — measure retrieval quality locally.
-- [rtl-check](https://github.com/9bzero/rtl-check) — catch Arabic/BiDi and RTL CSS problems.
 - [env-check](https://github.com/9bzero/env-check) — validate environment and LLM configuration safely.

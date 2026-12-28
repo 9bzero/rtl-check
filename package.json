@@ -3,7 +3,7 @@
   "bin": {
     "rtl-check": "./dist/cli.js"
   },
-  "description": "Will this Arabic UI break in RTL? Zero-dependency TypeScript checks for Arabic/BiDi text, CSS and Tailwind classes, with safe autofixes, SARIF output, and Arabic AI-output lint.",
+  "description": "Zero-dependency TypeScript checks for Arabic/BiDi text, CSS and Tailwind classes, with safe autofixes, SARIF output, and Arabic AI-output lint.",
   "devDependencies": {
     "@types/node": "^22.0.0",
     "typescript": "^5.9.0",
